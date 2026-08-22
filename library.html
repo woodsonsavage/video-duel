@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Library — Video Duel 📚</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>📼 VIDEO DUEL</h1>
+      <span class="tag">every video in the pool</span>
+    </div>
+    <nav class="tabs-nav">
+      <a href="index.html">⚔️ Duel</a>
+      <a href="leaderboard.html">🏆 Leaderboard</a>
+      <a href="library.html" class="active">📚 Library</a>
+    </nav>
+    <div id="person-badge"></div>
+  </header>
+
+  <main>
+    <div class="controls-row">
+      <div id="library-count" class="library-count"></div>
+      <button class="btn btn-primary" id="open-add-video">＋ Add a video</button>
+    </div>
+
+    <input id="library-filter" type="text" class="library-filter-input" placeholder="🔍 Search by title or artist — check here before adding, so we don't add the same video twice!" />
+
+    <div id="library-list"></div>
+  </main>
+
+  <!-- Add Video modal -->
+  <div class="modal-overlay" id="add-video-modal">
+    <div class="modal-box">
+      <h2>＋ Add a video</h2>
+      <form id="add-video-form">
+        <input id="av-url" type="text" placeholder="Paste a YouTube link" required />
+        <input id="av-title" type="text" placeholder="Title (auto-fills if possible)" />
+        <input id="av-artist" type="text" placeholder="Artist (auto-fills if possible)" />
+        <div id="av-status"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="close-add-video">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to the pool</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Person picker (first run on this device) -->
+  <div class="modal-overlay" id="person-picker">
+    <div class="modal-box">
+      <h2>Who's browsing?</h2>
+      <p style="color: var(--text-dim); font-size: 0.85rem;">Pick your name so your votes are tracked separately.</p>
+      <div class="person-choice-row">
+        <button class="person-choice-btn" data-person="dad">
+          <span class="emoji">🎸</span> W
+        </button>
+        <button class="person-choice-btn" data-person="daughter">
+          <span class="emoji">🎤</span> R
+        </button>
+        <button class="person-choice-btn" data-person="mom">
+          <span class="emoji">🎧</span> M
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/seed-videos.js"></script>
+  <script src="js/elo.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/library.js"></script>
+</body>
+</html>

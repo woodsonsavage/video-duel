@@ -14,6 +14,7 @@ renaming players" below.
 - **Leaderboard**: a combined ranking, plus each person's own individual ranking, side by side.
 - **"Videos You See Totally Differently"**: the biggest ranking gaps between any two of you.
 - **Recent Activity feed**: a running log of who picked what, and why.
+- **Library**: every video in the pool, sorted by artist with a search box — check here before adding something, so the same song doesn't get added twice.
 - **＋ Add a video**: paste any YouTube link, anytime, from anyone.
 
 It's a static site (plain HTML/CSS/JS) meant for GitHub Pages, with a free
@@ -54,7 +55,7 @@ That's it for Firebase — no billing info required, and at just-the-two-of-you 
 ### 3. Personalize (optional)
 
 - The three of you show up in the app as **W**, **R**, and **M**. To change those labels or emoji, open `js/firebase-config.js` and edit the `PEOPLE` object.
-- Open `js/seed-videos.js` to add, remove, or swap out any of the 24 starter videos before your first launch.
+- Open `js/seed-videos.js` to add, remove, or swap out any of the starter videos before your first launch (74 of them as of the last update — the original 24 plus a batch of grunge/Weezer/Green Day/Cake/Radiohead/alt-radio classics). Once you've launched, use the **＋ Add a video** button in the app instead — editing this file after launch won't do anything, since seeding only happens once, the first time the database is empty.
 
 #### Adding or renaming players
 
