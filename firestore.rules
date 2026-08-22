@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Security rules for the Video Duel app.
+//
+// This app has no login system — it's just for the two of you, and the
+// database name/URL isn't published anywhere, so these rules simply lock
+// Firestore down to ONLY the three collections this app uses (instead of
+// Firebase's scary-but-harmless default of blocking everything, or the
+// opposite mistake of leaving it open to your whole database).
+//
+// To use: Firebase Console → your project → Firestore Database → Rules tab
+// → paste this in → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /videos/{videoId} {
+      allow read, write: if true;
+    }
+
+    match /duels/{duelId} {
+      allow read, write: if true;
+    }
+
+    match /stats/{statId} {
+      allow read, write: if true;
+    }
+
+    // Everything else stays locked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

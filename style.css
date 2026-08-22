@@ -1,0 +1,421 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #12071f;
+  --bg-alt: #1a0e2b;
+  --card: #221238;
+  --card-border: #3b2159;
+  --text: #f4eefc;
+  --text-dim: #b7a6ce;
+  --pink: #ff3ea5;
+  --cyan: #35e6d9;
+  --yellow: #ffd23f;
+  --purple: #8b5cf6;
+  --gradient: linear-gradient(135deg, #ff3ea5 0%, #8b5cf6 50%, #35e6d9 100%);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(255, 62, 165, 0.18), transparent 45%),
+    radial-gradient(circle at 85% 0%, rgba(53, 230, 217, 0.15), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.18), transparent 45%);
+  color: var(--text);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+header.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.brand h1 {
+  font-family: 'Bungee', system-ui, sans-serif;
+  font-size: 1.3rem;
+  margin: 0;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.5px;
+}
+
+.brand .tag {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+nav.tabs-nav {
+  display: flex;
+  gap: 8px;
+}
+
+nav.tabs-nav a {
+  color: var(--text-dim);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+}
+
+nav.tabs-nav a.active,
+nav.tabs-nav a:hover {
+  color: var(--text);
+  border-color: var(--card-border);
+  background: var(--card);
+}
+
+#person-badge {
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  font-size: 0.85rem;
+}
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 16px 80px;
+}
+
+.controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+#header-stats {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.btn:hover { border-color: var(--pink); }
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--gradient);
+  border: none;
+  color: #1a0e2b;
+  font-weight: 700;
+}
+
+/* ---------- Duel screen ---------- */
+
+#duel-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+#duel-cards.loading { opacity: 0.4; }
+
+@media (max-width: 640px) {
+  #duel-cards { grid-template-columns: 1fr; }
+}
+
+.duel-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.thumb-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  cursor: pointer;
+}
+
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.play-btn {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duel-meta { padding: 12px 14px 4px; }
+.duel-title { font-weight: 700; }
+.duel-artist { color: var(--text-dim); font-size: 0.85rem; }
+
+.pick-winner-btn {
+  margin: 12px 14px 14px;
+  background: var(--gradient);
+  border: none;
+  color: #1a0e2b;
+  font-weight: 700;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+}
+
+.vs-note-row {
+  margin: 18px 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#duel-note {
+  flex: 1;
+  min-width: 200px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+#session-count {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  margin-top: 24px;
+}
+
+.empty-state {
+  color: var(--text-dim);
+  padding: 40px 16px;
+  text-align: center;
+  grid-column: 1 / -1;
+}
+
+/* ---------- Leaderboard ---------- */
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--text-dim);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.tab-btn.active {
+  color: #1a0e2b;
+  background: var(--gradient);
+  border: none;
+  font-weight: 700;
+}
+
+.section-title {
+  font-family: 'Bungee', system-ui, sans-serif;
+  font-size: 1rem;
+  margin: 28px 0 12px;
+  color: var(--yellow);
+}
+
+.rank-row, .disagreement-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.rank-medal {
+  width: 30px;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--text-dim);
+}
+
+.rank-thumb {
+  width: 64px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.rank-meta { flex: 1; min-width: 0; }
+.rank-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-artist { font-size: 0.8rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.rank-score { text-align: right; }
+.rank-elo { font-weight: 700; color: var(--cyan); }
+.rank-record { font-size: 0.75rem; color: var(--text-dim); }
+
+.gap-detail {
+  font-size: 0.8rem;
+  color: var(--pink);
+  white-space: nowrap;
+}
+
+.activity-row {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+.activity-note {
+  color: var(--yellow);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+.activity-when {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+
+/* ---------- Modal ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 4, 20, 0.75);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-overlay.visible { display: flex; }
+
+.modal-box {
+  background: var(--bg-alt);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 22px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.modal-box h2 {
+  margin-top: 0;
+  font-family: 'Bungee', system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+.modal-box input, .modal-box textarea {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+#av-status {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  min-height: 1.2em;
+}
+
+/* Person picker (first-run) */
+
+#person-picker .modal-box {
+  text-align: center;
+}
+
+.person-choice-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.person-choice-btn {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 18px 10px;
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.person-choice-btn:hover { border-color: var(--pink); }
+.person-choice-btn .emoji { font-size: 1.8rem; }
