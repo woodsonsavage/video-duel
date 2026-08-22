@@ -25,11 +25,13 @@ async function refreshHeaderStats() {
   const stats = await fetchStats();
   const person = getCurrentPerson();
   const you = stats[person] || { totalDuels: 0, streak: 0 };
-  const dadStats = stats.dad || { totalDuels: 0 };
-  const daughterStats = stats.daughter || { totalDuels: 0 };
   const el = document.getElementById("header-stats");
   const streakText = you.streak > 1 ? ` · 🔥 ${you.streak}-day streak` : "";
-  el.textContent = `${PEOPLE.dad.emoji} ${PEOPLE.dad.label}: ${dadStats.totalDuels || 0} duels   ${PEOPLE.daughter.emoji} ${PEOPLE.daughter.label}: ${daughterStats.totalDuels || 0} duels${streakText}`;
+  const parts = Object.values(PEOPLE).map((p) => {
+    const s = stats[p.key] || { totalDuels: 0 };
+    return `${p.emoji} ${p.label}: ${s.totalDuels || 0} duels`;
+  });
+  el.textContent = `${parts.join("   ")}${streakText}`;
 }
 
 function pickPair(videos) {
@@ -121,22 +123,29 @@ async function handleWinner(winnerId, loserId) {
     const winner = winnerSnap.data();
     const loser = loserSnap.data();
 
-    const [wCombined, lCombined] = updateElo(winner.combined.elo, loser.combined.elo);
-    const [wPersonal, lPersonal] = updateElo(winner[person].elo, loser[person].elo);
+    const winnerCombined = getTrack(winner, "combined");
+    const loserCombined = getTrack(loser, "combined");
+    const winnerPersonal = getTrack(winner, person);
+    const loserPersonal = getTrack(loser, person);
+
+    const [wCombined, lCombined] = updateElo(winnerCombined.elo, loserCombined.elo);
+    const [wPersonal, lPersonal] = updateElo(winnerPersonal.elo, loserPersonal.elo);
 
     // One update() call per doc — Firestore transactions don't like being
-    // asked to patch the same document twice.
+    // asked to patch the same document twice. Dot-notation update() also
+    // creates the person's field if this video predates them being added
+    // to PEOPLE.
     tx.update(winnerRef, {
       "combined.elo": wCombined,
-      "combined.wins": (winner.combined.wins || 0) + 1,
+      "combined.wins": (winnerCombined.wins || 0) + 1,
       [`${person}.elo`]: wPersonal,
-      [`${person}.wins`]: (winner[person].wins || 0) + 1,
+      [`${person}.wins`]: (winnerPersonal.wins || 0) + 1,
     });
     tx.update(loserRef, {
       "combined.elo": lCombined,
-      "combined.losses": (loser.combined.losses || 0) + 1,
+      "combined.losses": (loserCombined.losses || 0) + 1,
       [`${person}.elo`]: lPersonal,
-      [`${person}.losses`]: (loser[person].losses || 0) + 1,
+      [`${person}.losses`]: (loserPersonal.losses || 0) + 1,
     });
   });
 

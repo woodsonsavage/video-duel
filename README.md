@@ -1,16 +1,20 @@
 # 📼 Video Duel
 
-A tiny two-person game for you and your daughter: pick your favorite of two
-music videos, over and over, and an Elo rating system (the same math chess
-uses) quietly builds an all-time ranked list of your favorites. It also
-tracks where your rankings *disagree* the most — that's usually where the
-best conversations happen.
+A tiny family game: pick your favorite of two music videos, over and over,
+and an Elo rating system (the same math chess uses) quietly builds an
+all-time ranked list of everyone's favorites. It also tracks where your
+rankings *disagree* the most — that's usually where the best conversations
+happen.
+
+Currently set up for three players — **W**, **R**, and **M** — but the
+whole app is built to support any number of people; see "Adding or
+renaming players" below.
 
 - **Duel screen**: two random videos, pick a winner, add an optional note. Takes 30 seconds, or keep going for an hour.
-- **Leaderboard**: combined ranking, plus your own personal ranking and hers, side by side.
-- **"Videos You See Totally Differently"**: the biggest ranking gaps between the two of you.
+- **Leaderboard**: a combined ranking, plus each person's own individual ranking, side by side.
+- **"Videos You See Totally Differently"**: the biggest ranking gaps between any two of you.
 - **Recent Activity feed**: a running log of who picked what, and why.
-- **＋ Add a video**: paste any YouTube link, anytime, from either of you.
+- **＋ Add a video**: paste any YouTube link, anytime, from anyone.
 
 It's a static site (plain HTML/CSS/JS) meant for GitHub Pages, with a free
 Firebase database so your votes sync between your phones/laptops instantly.
@@ -49,8 +53,27 @@ That's it for Firebase — no billing info required, and at just-the-two-of-you 
 
 ### 3. Personalize (optional)
 
-- The two of you show up in the app as **W** and **R**. To change those labels, open `js/firebase-config.js` and edit the `label` values in the `PEOPLE` object.
+- The three of you show up in the app as **W**, **R**, and **M**. To change those labels or emoji, open `js/firebase-config.js` and edit the `PEOPLE` object.
 - Open `js/seed-videos.js` to add, remove, or swap out any of the 24 starter videos before your first launch.
+
+#### Adding or renaming players
+
+`js/firebase-config.js` has a `PEOPLE` object — each entry is one player:
+
+```js
+const PEOPLE = {
+  dad: { key: "dad", label: "W", emoji: "🎸" },
+  daughter: { key: "daughter", label: "R", emoji: "🎤" },
+  mom: { key: "mom", label: "M", emoji: "🎧" },
+};
+```
+
+To rename someone, just change their `label` (and `emoji` if you want). To
+add another player, add another entry the same shape — pick any short
+internal key (the part before the colon), it never shows on screen. Every
+new video automatically gets an Elo track for everyone currently in
+`PEOPLE`; older videos pick up a new person's track the first time that
+person duels (nothing to migrate by hand).
 
 ### 4. Put it on GitHub Pages
 
@@ -76,7 +99,7 @@ Send that link to your daughter's phone and you're both good to go. Nothing here
 
 ## How to actually use it
 
-- First visit on any device: pick **W** or **R**. That choice is remembered on that device (localStorage), so you won't be asked again unless you tap your name badge in the header to switch.
+- First visit on any device: pick **W**, **R**, or **M**. That choice is remembered on that device (localStorage), so you won't be asked again unless you tap your name badge in the header to switch.
 - Duel a few, or duel a lot — there's no session limit or "daily cap." Small doses and long binges both work.
 - The **note field** on the duel screen is optional but is the whole point of the "conversations" goal — a one-line "this one's the weirdest video ever made" shows up for the other person to read on the Leaderboard's Activity feed.
 - Check the **"Videos You See Totally Differently"** section after you've both done a decent number of duels (it needs at least 2 duels per video per person before it'll surface a gap) — that's designed to be your argument-starter list.

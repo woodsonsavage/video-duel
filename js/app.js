@@ -62,16 +62,28 @@ function renderPersonBadge() {
 // ---------- Video helpers ----------
 
 function newVideoDoc({ title, artist, youtubeId, addedBy }) {
-  return {
+  const doc = {
     title,
     artist: artist || "",
     youtubeId,
     addedBy: addedBy || "unknown",
     addedAt: firebase.firestore.FieldValue.serverTimestamp(),
     combined: { elo: ELO_START, wins: 0, losses: 0 },
-    dad: { elo: ELO_START, wins: 0, losses: 0 },
-    daughter: { elo: ELO_START, wins: 0, losses: 0 },
   };
+  // One Elo track per person in PEOPLE — add someone to PEOPLE and every
+  // new video automatically gets a track for them.
+  Object.keys(PEOPLE).forEach((key) => {
+    doc[key] = { elo: ELO_START, wins: 0, losses: 0 };
+  });
+  return doc;
+}
+
+// Safe accessor for a video's per-track record (combined, or a person's
+// key). Older videos saved before a person was added to PEOPLE won't have
+// that person's field yet — this treats it as a fresh, untouched track
+// instead of crashing, and the field fills in on that person's first duel.
+function getTrack(video, key) {
+  return (video && video[key]) || { elo: ELO_START, wins: 0, losses: 0 };
 }
 
 async function fetchAllVideos() {

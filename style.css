@@ -249,6 +249,7 @@ button {
   display: flex;
   gap: 8px;
   margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
 .tab-btn {
@@ -401,10 +402,12 @@ button {
   gap: 12px;
   justify-content: center;
   margin-top: 16px;
+  flex-wrap: wrap;
 }
 
 .person-choice-btn {
   flex: 1;
+  min-width: 80px;
   background: var(--card);
   border: 1px solid var(--card-border);
   color: var(--text);

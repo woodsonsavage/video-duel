@@ -1,5 +1,5 @@
 // ============================================================
-// Leaderboard page: ranked lists (combined / dad / daughter),
+// Leaderboard page: ranked lists (combined, plus one per person),
 // the "biggest disagreements" callout, and a recent-activity feed.
 // ============================================================
 
@@ -38,8 +38,11 @@ async function renderAll() {
 
 function rankedList(track) {
   return videosCache
-    .filter((v) => (v[track].wins || 0) + (v[track].losses || 0) >= MIN_DUELS_FOR_RANK)
-    .sort((a, b) => b[track].elo - a[track].elo);
+    .filter((v) => {
+      const r = getTrack(v, track);
+      return (r.wins || 0) + (r.losses || 0) >= MIN_DUELS_FOR_RANK;
+    })
+    .sort((a, b) => getTrack(b, track).elo - getTrack(a, track).elo);
 }
 
 function renderLeaderboardList() {
@@ -53,7 +56,7 @@ function renderLeaderboardList() {
 
   container.innerHTML = list
     .map((v, i) => {
-      const record = v[activeTab];
+      const record = getTrack(v, activeTab);
       const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`;
       return `
         <div class="rank-row">
@@ -75,31 +78,47 @@ function renderLeaderboardList() {
 
 function renderDisagreements() {
   const container = document.getElementById("disagreements-list");
-  const dadRanked = rankedListEligible("dad");
-  const daughterRanked = rankedListEligible("daughter");
 
-  const dadRankOf = new Map(dadRanked.map((v, i) => [v.id, i]));
-  const daughterRankOf = new Map(daughterRanked.map((v, i) => [v.id, i]));
+  // Rank position (0 = best) per person, per video — computed once per
+  // person so any number of players works, not just two.
+  const personKeys = Object.keys(PEOPLE);
+  const rankOfByPerson = {};
+  personKeys.forEach((key) => {
+    rankOfByPerson[key] = new Map(rankedListEligible(key).map((v, i) => [v.id, i]));
+  });
 
-  const shared = videosCache.filter((v) => dadRankOf.has(v.id) && daughterRankOf.has(v.id));
+  // Every unique pair of people (e.g. with 3 people: dad-daughter,
+  // dad-mom, daughter-mom) — so the "biggest gaps" list surfaces
+  // disagreements between any two of you, not just a fixed pair.
+  const pairs = [];
+  for (let i = 0; i < personKeys.length; i++) {
+    for (let j = i + 1; j < personKeys.length; j++) {
+      pairs.push([personKeys[i], personKeys[j]]);
+    }
+  }
 
-  const withGap = shared
-    .map((v) => ({
-      v,
-      gap: Math.abs(dadRankOf.get(v.id) - daughterRankOf.get(v.id)),
-      dadRank: dadRankOf.get(v.id) + 1,
-      daughterRank: daughterRankOf.get(v.id) + 1,
-    }))
-    .sort((a, b) => b.gap - a.gap)
-    .slice(0, 5);
+  const withGap = [];
+  videosCache.forEach((v) => {
+    pairs.forEach(([a, b]) => {
+      const rankA = rankOfByPerson[a].get(v.id);
+      const rankB = rankOfByPerson[b].get(v.id);
+      if (rankA === undefined || rankB === undefined) return;
+      const gap = Math.abs(rankA - rankB);
+      if (gap > 0) {
+        withGap.push({ v, a, b, gap, rankA: rankA + 1, rankB: rankB + 1 });
+      }
+    });
+  });
 
-  if (withGap.length === 0 || withGap[0].gap === 0) {
+  withGap.sort((x, y) => y.gap - x.gap);
+  const top = withGap.slice(0, 5);
+
+  if (top.length === 0) {
     container.innerHTML = `<div class="empty-state">Once you've each dueled a few videos, this will show where your rankings disagree the most — great conversation starters.</div>`;
     return;
   }
 
-  container.innerHTML = withGap
-    .filter((x) => x.gap > 0)
+  container.innerHTML = top
     .map(
       (x) => `
       <div class="disagreement-row">
@@ -109,7 +128,7 @@ function renderDisagreements() {
           <div class="rank-artist">${escapeHtml(x.v.artist || "")}</div>
         </div>
         <div class="gap-detail">
-          ${PEOPLE.dad.emoji} #${x.dadRank} vs ${PEOPLE.daughter.emoji} #${x.daughterRank}
+          ${PEOPLE[x.a].emoji} #${x.rankA} vs ${PEOPLE[x.b].emoji} #${x.rankB}
         </div>
       </div>
     `
@@ -119,8 +138,11 @@ function renderDisagreements() {
 
 function rankedListEligible(track) {
   return videosCache
-    .filter((v) => (v[track].wins || 0) + (v[track].losses || 0) >= MIN_DUELS_FOR_DISAGREEMENT)
-    .sort((a, b) => b[track].elo - a[track].elo);
+    .filter((v) => {
+      const r = getTrack(v, track);
+      return (r.wins || 0) + (r.losses || 0) >= MIN_DUELS_FOR_DISAGREEMENT;
+    })
+    .sort((a, b) => getTrack(b, track).elo - getTrack(a, track).elo);
 }
 
 async function renderActivity() {
